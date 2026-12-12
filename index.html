@@ -1,0 +1,1889 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1313入口網｜國語文互動教材與學習資源</title>
+    <meta name="description" content="1313入口網：語文能力、形音義、作文、成語互動教材與學習資源分享平台">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'system-ui', 'sans-serif'],
+                        serif: ['"Noto Serif TC"', 'Georgia', 'serif'],
+                        mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+                    },
+                    colors: {
+                        paper: '#FAF8F3',
+                        chalk: {
+                            DEFAULT: '#1F4E46',
+                            dark: '#163A34',
+                            light: '#2A665C',
+                            soft: '#EBF4F1',
+                        },
+                        ochre: {
+                            DEFAULT: '#C87D20',
+                            soft: '#FEF5E7',
+                        },
+                        ink: '#24292E',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FAF8F3;
+            background-image: radial-gradient(#DDD6C7 1px, transparent 1px);
+            background-size: 24px 24px;
+            color: #24292E;
+        }
+
+        .edu-card {
+            background: #FFFFFF;
+            border: 1px solid #E6DFD1;
+            box-shadow: 0 2px 8px rgba(31, 78, 70, 0.05);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .edu-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 24px rgba(31, 78, 70, 0.10);
+            border-color: #C7BEA9;
+        }
+
+        .cat-pill {
+            transition: all 0.15s ease;
+        }
+        .cat-pill-active {
+            background-color: #1F4E46 !important;
+            color: #FFFFFF !important;
+            border-color: #1F4E46 !important;
+            box-shadow: 0 2px 6px rgba(31, 78, 70, 0.25);
+        }
+
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .line-clamp-3 {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        #qrcode-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+            background: #FFFFFF;
+            border: 2px solid #E6DFD1;
+            border-radius: 1rem;
+        }
+        #qrcode-container img,
+        #qrcode-container canvas {
+            display: block;
+            margin: auto;
+        }
+
+        .dropzone-active {
+            border-color: #1F4E46 !important;
+            background-color: #EBF4F1 !important;
+        }
+
+        .modal-backdrop {
+            backdrop-filter: blur(4px);
+        }
+
+        /* 捲軸美化 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F3EFE6;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #C9C0AE;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #A99E89;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+    <!-- ==================== 直連教材載入畫面 (?id=xxx) ==================== -->
+    <div id="viewer-loading" class="hidden min-h-screen flex items-center justify-center p-6">
+        <div class="bg-white border border-[#E6DFD1] rounded-2xl shadow-lg max-w-md w-full p-8 text-center">
+            <div id="viewer-spinner" class="w-12 h-12 border-4 border-chalk/20 border-t-chalk rounded-full animate-spin mx-auto mb-5"></div>
+            <h1 id="viewer-title" class="font-serif text-2xl font-bold text-chalk mb-2">1313入口網</h1>
+            <p id="viewer-message" class="text-stone-600 text-sm">正在載入互動教材，請稍候...</p>
+            <div id="viewer-error-actions" class="hidden mt-6">
+                <a id="viewer-back-btn" href="./" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-chalk text-white font-medium hover:bg-chalk-dark transition">
+                    ← 返回 1313入口網
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 主入口網應用程式 ==================== -->
+    <div id="main-app" class="hidden flex-1 flex flex-col">
+
+        <!-- 頂部教學風頁首 -->
+        <header class="bg-chalk text-white border-b-4 border-ochre shadow-md relative overflow-hidden">
+            <!-- 細微裝飾紋理 -->
+            <div class="absolute inset-0 opacity-10 pointer-events-none"
+                 style="background-image: radial-gradient(circle at 20% 20%, #ffffff 1px, transparent 1px), radial-gradient(circle at 80% 80%, #ffffff 1px, transparent 1px); background-size: 32px 32px;"></div>
+
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-7 relative z-10">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                    <!-- 品牌標題區 -->
+                    <div class="flex items-center gap-4">
+                        <div class="w-14 h-14 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0 shadow-inner">
+                            <svg class="w-8 h-8 text-amber-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2.5 flex-wrap">
+                                <h1 class="font-serif text-2xl sm:text-3xl font-bold tracking-wider text-white">1313入口網</h1>
+                                <span id="storageModeBadge" class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-amber-200 cursor-pointer hover:bg-white/25 transition" title="檢視連線與設定狀態">
+                                    連線中...
+                                </span>
+                            </div>
+                            <p class="text-emerald-100/90 text-sm mt-1">國語文互動教材・練習神器・課堂學習資源平台</p>
+                        </div>
+                    </div>
+
+                    <!-- 右側操作區 -->
+                    <div class="flex items-center gap-2.5 flex-wrap">
+                        <button id="openSetupBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-sm font-medium transition">
+                            <span>📖</span>
+                            <span>設定說明</span>
+                        </button>
+
+                        <!-- 未解鎖狀態 -->
+                        <button id="adminUnlockBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-sm shadow transition">
+                            <span>🔒</span>
+                            <span>管理者解鎖</span>
+                        </button>
+
+                        <!-- 已解鎖狀態 -->
+                        <div id="adminActiveControls" class="hidden flex items-center gap-2">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-400/20 border border-emerald-300/40 text-emerald-100 text-xs font-bold">
+                                <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+                                管理者模式
+                            </span>
+                            <button id="adminLockBtn" type="button" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-rose-500/90 hover:bg-rose-500 text-white text-sm font-medium transition">
+                                <span>登出</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- 本機預覽模式提示條（僅未設定 Firebase 時顯示） -->
+        <div id="demoBanner" class="hidden bg-amber-50 border-b border-amber-200 text-amber-900">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-sm">
+                <div class="flex items-center gap-2">
+                    <span class="text-base">🧪</span>
+                    <span>目前為<strong>本機預覽模式</strong>（資料暫存於此瀏覽器，已載入 4 份範例教材）。填入 Firebase 設定後即可啟用雲端 Firestore 同步！</span>
+                </div>
+                <button id="demoBannerSetupBtn" type="button" class="shrink-0 text-xs font-bold px-3 py-1.5 rounded-lg bg-amber-200/80 hover:bg-amber-300 text-amber-950 transition self-start sm:self-auto">
+                    查看 Firebase 串接步驟 →
+                </button>
+            </div>
+        </div>
+
+        <!-- 主內容容器 -->
+        <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1">
+
+            <!-- 管理者專屬工具列（解鎖後顯示） -->
+            <section id="adminToolbar" class="hidden mb-6 bg-chalk-soft border border-chalk/25 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-sm">
+                <div class="flex items-start sm:items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-chalk text-white flex items-center justify-center text-lg shrink-0">✏️</div>
+                    <div>
+                        <h2 class="font-serif font-bold text-chalk text-base sm:text-lg">教師管理工作區已開啟</h2>
+                        <p class="text-stone-600 text-xs sm:text-sm">您可以新增互動 HTML 教材，或點擊下方任一圖卡的「編輯」按鈕直接更新內容（網址與 QR Code 不變）。</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2.5 shrink-0">
+                    <button id="openCreateModalBtn" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-chalk hover:bg-chalk-dark text-white font-bold text-sm shadow-sm transition">
+                        <span class="text-base leading-none">＋</span>
+                        <span>新增 HTML 教材</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- 搜尋、分類標籤與排序面板 -->
+            <section class="bg-white border border-[#E6DFD1] rounded-2xl p-4 sm:p-5 mb-6 shadow-sm">
+                <div class="flex flex-col md:flex-row gap-3">
+                    <!-- 搜尋輸入框 -->
+                    <div class="relative flex-1">
+                        <svg class="w-5 h-5 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 105.25 5.25a7.5 7.5 0 0011.4 11.4z"/>
+                        </svg>
+                        <input type="text" id="searchInput" placeholder="搜尋教材名稱、說明、分類或 ID..."
+                               class="w-full pl-11 pr-10 py-2.5 rounded-xl border border-[#DDD5C5] bg-[#FCFBF8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-chalk/30 focus:border-chalk text-sm transition">
+                        <button id="clearSearchBtn" type="button" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 text-lg leading-none" title="清除搜尋">&times;</button>
+                    </div>
+
+                    <!-- 排序下拉選單 -->
+                    <div class="flex items-center gap-2 shrink-0">
+                        <label for="sortSelect" class="text-xs font-bold text-stone-500 whitespace-nowrap">排序方式</label>
+                        <select id="sortSelect" class="py-2.5 pl-3.5 pr-8 rounded-xl border border-[#DDD5C5] bg-[#FCFBF8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-chalk/30 focus:border-chalk text-sm font-medium text-stone-700 cursor-pointer">
+                            <option value="updatedDesc">最新更新優先</option>
+                            <option value="createdDesc">最新建立優先</option>
+                            <option value="createdAsc">最早建立優先</option>
+                            <option value="titleAsc">名稱 A → Z</option>
+                            <option value="categoryAsc">依分類排列</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 分類標籤篩選列 -->
+                <div class="mt-4 pt-3.5 border-t border-[#EFEAE0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div id="categoryBar" class="flex items-center gap-2 flex-wrap">
+                        <!-- 由 JS 動態生成 -->
+                    </div>
+                    <div class="flex items-center gap-3 text-xs text-stone-500 shrink-0">
+                        <span id="resultCountText">共 0 份教材</span>
+                        <button id="resetFiltersBtn" type="button" class="hidden text-chalk hover:underline font-bold">重設篩選</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 教材卡片牆 -->
+            <section aria-label="教材清單">
+                <div id="cardContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <!-- 由 JS 動態渲染 -->
+                </div>
+            </section>
+        </main>
+
+        <!-- 頁尾 -->
+        <footer class="border-t border-[#E6DFD1] bg-white/70 mt-12">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-500">
+                <p class="font-serif font-semibold text-chalk text-sm">1313入口網</p>
+                <p>國語文教學互動資源平台・Powered by Firebase Firestore</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ==================== 1. 管理者解鎖彈窗（強制遮罩輸入） ==================== -->
+    <div id="adminUnlockModal" class="fixed inset-0 bg-stone-900/60 modal-backdrop z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-2xl border border-[#E6DFD1] shadow-2xl overflow-hidden">
+            <div class="bg-chalk text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-lg">🔒</span>
+                    <h2 class="font-serif text-lg font-bold">管理者解鎖</h2>
+                </div>
+                <button type="button" data-close-modal="adminUnlockModal" class="text-white/80 hover:text-white text-2xl leading-none">&times;</button>
+            </div>
+            <form id="adminUnlockForm" class="p-6 space-y-4">
+                <p id="adminUnlockHint" class="text-sm text-stone-600">請輸入管理者通行密碼以啟用新增、線上編輯與刪除功能。</p>
+
+                <!-- Firebase Auth 模式顯示已預填的管理者帳號，並提供一鍵切換常用信箱 -->
+                <div id="adminEmailFieldWrap" class="hidden space-y-2">
+                    <label for="adminEmailInput" class="block text-xs font-bold text-stone-600">管理者帳號（Email）</label>
+                    <input type="email" id="adminEmailInput" autocomplete="username" placeholder="請輸入管理者信箱"
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD5C5] focus:outline-none focus:ring-2 focus:ring-chalk/30 focus:border-chalk text-sm">
+                    <div id="adminEmailQuickPills" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
+                <div>
+                    <label for="adminPasswordInput" class="block text-xs font-bold text-stone-600 mb-1">管理者密碼</label>
+                    <div class="relative">
+                        <input type="password" id="adminPasswordInput" autocomplete="current-password" required placeholder="請輸入密碼"
+                               class="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-[#DDD5C5] focus:outline-none focus:ring-2 focus:ring-chalk/30 focus:border-chalk text-sm">
+                        <button type="button" id="togglePwdVisibilityBtn" class="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 text-sm" title="顯示或隱藏密碼">👁️</button>
+                    </div>
+                </div>
+
+                <p id="adminUnlockError" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></p>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" data-close-modal="adminUnlockModal" class="px-4 py-2 rounded-xl border border-stone-300 text-stone-600 hover:bg-stone-100 text-sm font-medium transition">取消</button>
+                    <button type="submit" id="adminUnlockSubmitBtn" class="px-5 py-2 rounded-xl bg-chalk hover:bg-chalk-dark text-white text-sm font-bold shadow-sm transition">確認解鎖</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== 2. 新增 HTML 教材彈窗 ==================== -->
+    <div id="createModal" class="fixed inset-0 bg-stone-900/60 modal-backdrop z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-3xl max-h-[92vh] rounded-2xl border border-[#E6DFD1] shadow-2xl flex flex-col overflow-hidden">
+            <div class="bg-chalk text-white px-6 py-4 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2">
+                    <span class="text-lg">📄</span>
+                    <h2 class="font-serif text-lg font-bold">新增 HTML 互動教材</h2>
+                </div>
+                <button type="button" data-close-modal="createModal" class="text-white/80 hover:text-white text-2xl leading-none">&times;</button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-5 flex-1">
+                <!-- 模式頁籤 -->
+                <div class="flex gap-2 border-b border-[#EFEAE0] pb-3">
+                    <button type="button" id="createTabFileBtn" class="px-4 py-2 rounded-xl text-sm font-bold bg-chalk text-white transition">📁 從檔案上傳</button>
+                    <button type="button" id="createTabCodeBtn" class="px-4 py-2 rounded-xl text-sm font-bold bg-stone-100 text-stone-600 hover:bg-stone-200 transition">💻 直接貼上程式碼</button>
+                </div>
+
+                <!-- 頁籤 A：檔案上傳 -->
+                <div id="createTabFilePanel">
+                    <label id="createDropzone" for="createFileInput" class="block border-2 border-dashed border-[#CFC6B4] rounded-2xl p-6 text-center cursor-pointer hover:border-chalk hover:bg-chalk-soft/40 transition">
+                        <input type="file" id="createFileInput" accept=".html,.htm" class="hidden">
+                        <div class="text-3xl mb-2">📂</div>
+                        <p class="font-bold text-stone-700 text-sm">點擊選擇 .html 檔案，或直接拖曳到此處</p>
+                        <p class="text-xs text-stone-500 mt-1">支援大檔案自動分塊儲存（單檔最高支援約 10 MB）</p>
+                        <p id="createSelectedFileInfo" class="hidden mt-3 inline-block px-3 py-1 rounded-full bg-chalk-soft text-chalk font-bold text-xs"></p>
+                    </label>
+                </div>
+
+                <!-- 頁籤 B：貼上程式碼 -->
+                <div id="createTabCodePanel" class="hidden space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label for="createCodeTextarea" class="text-xs font-bold text-stone-600">HTML 完整程式碼（必填）</label>
+                        <span id="createCodeSizeHint" class="text-xs font-mono text-stone-400">0 KB</span>
+                    </div>
+                    <textarea id="createCodeTextarea" rows="8" placeholder="<!DOCTYPE html>&#10;<html lang=&quot;zh-Hant&quot;>..."
+                              class="w-full p-3.5 rounded-xl border border-[#DDD5C5] bg-[#FCFBF8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-chalk/30 focus:border-chalk font-mono text-xs leading-relaxed"></textarea>
+                </div>
+
+                <!-- 教材資訊表單 -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-[#EFEAE0]">
+                    <div>
+                        <label for="createTitleInput" class="block text-xs font-bold text-stone-600 mb-1">教材名稱（必填）</label>
+                        <input type="text" id="createTitleInput" maxlength="120" placeholder="例如：七上一段國字注音百題練習"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD5C5] focus:outline-none focus:ring-2 focus:ring-chalk/30 focus:border-chalk text-sm">
+                    </div>
+
+                    <div>
+                        <label for="createCustomIdInput" class="block text-xs font-bold text-stone-600 mb-1">自訂短網址 ID（選填，僅限英數字與 -）</label>
+                        <input type="text" id="createCustomIdInput" maxlength="64" placeholder="例如：b1-exam1（留空自動產生）"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD5C5] focus:outline-none focus:ring-2 focus:ring-chalk/30 focus:border-chalk text-sm font-mono">
+                        <p id="createIdPreview" class="text-[11px] text-stone-400 mt-1 truncate font-mono"></p>
+                    </div>
+                </div>
+
+                <!-- 分類標籤選擇 -->
+                <div>
+                    <label for="createCategoryInput" class="block text-xs font-bold text-stone-600 mb-1.5">分類標籤（可點選預設分類或自行輸入）</label>
+                    <div id="createCategoryQuickPills" class="flex flex-wrap gap-2 mb-2"></div>
+                    <input type="text" id="createCategoryInput" maxlength="40" value="語文能力" placeholder="輸入或選擇分類標籤"
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD5C5] focus:outline-none focus:ring-2 focus:ring-chalk/30 focus:border-chalk text-sm">
+                </div>
+
+                <!-- 教材說明 -->
+                <div>
+                    <label for="createDescInput" class="block text-xs font-bold text-stone-600 mb-1">教材說明（選填）</label>
+                    <textarea id="createDescInput" rows="2" maxlength="500" placeholder="例如：適用七年級第一次段考複習，含閃卡記憶與錯題本功能。"
+                              class="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD5C5] focus:outline-none focus:ring-2 focus:ring-chalk/30 focus:border-chalk text-sm"></textarea>
+                </div>
+
+                <div id="createStatusMsg" class="hidden text-sm font-bold rounded-xl px-4 py-2.5"></div>
+            </div>
+
+            <div class="px-6 py-4 bg-[#FAF8F3] border-t border-[#EFEAE0] flex items-center justify-end gap-2.5 shrink-0">
+                <button type="button" data-close-modal="createModal" class="px-4 py-2.5 rounded-xl border border-stone-300 text-stone-600 hover:bg-stone-100 text-sm font-medium transition">取消</button>
+                <button type="button" id="submitCreateBtn" class="px-6 py-2.5 rounded-xl bg-chalk hover:bg-chalk-dark text-white text-sm font-bold shadow-sm transition">發布教材</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 3. 線上編輯／更新 HTML 彈窗 ==================== -->
+    <div id="editModal" class="fixed inset-0 bg-stone-900/60 modal-backdrop z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-4xl max-h-[92vh] rounded-2xl border border-[#E6DFD1] shadow-2xl flex flex-col overflow-hidden">
+            <div class="bg-chalk text-white px-6 py-4 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="text-lg">✏️</span>
+                    <div class="min-w-0">
+                        <h2 class="font-serif text-lg font-bold truncate">線上編輯／更新教材</h2>
+                        <p class="text-xs text-emerald-100/90">更新後原本的分享網址與 QR Code 完全不變</p>
+                    </div>
+                </div>
+                <button type="button" data-close-modal="editModal" class="text-white/80 hover:text-white text-2xl leading-none">&times;</button>
+            </div>
+
+            <div id="editLoadingState" class="hidden p-12 text-center">
+                <div class="w-10 h-10 border-4 border-chalk/20 border-t-chalk rounded-full animate-spin mx-auto mb-3"></div>
+                <p class="text-sm text-stone-600">正在載入完整 HTML 原始碼...</p>
+            </div>
+
+            <div id="editFormBody" class="p-6 overflow-y-auto space-y-4 flex-1">
+                <!-- 固定 ID 標示 -->
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-chalk-soft border border-chalk/20 rounded-xl px-4 py-2.5 text-xs">
+                    <div class="flex items-center gap-2">
+                        <span class="font-bold text-chalk">固定網址 ID：</span>
+                        <code id="editIdDisplay" class="font-mono bg-white px-2 py-0.5 rounded border border-chalk/20 text-chalk font-bold"></code>
+                    </div>
+                    <span class="text-stone-600">📌 網址與 QR Code 將維持不變</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="editTitleInput" class="block text-xs font-bold text-stone-600 mb-1">教材名稱（必填）</label>
+                        <input type="text" id="editTitleInput" maxlength="120"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD5C5] focus:outline-none focus:ring-2 focus:ring-chalk/30 focus:border-chalk text-sm">
+                    </div>
+
+                    <div>
+                        <label for="editCategoryInput" class="block text-xs font-bold text-stone-600 mb-1">分類標籤（必填）</label>
+                        <input type="text" id="editCategoryInput" maxlength="40"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD5C5] focus:outline-none focus:ring-2 focus:ring-chalk/30 focus:border-chalk text-sm">
+                    </div>
+                </div>
+
+                <div id="editCategoryQuickPills" class="flex flex-wrap gap-2"></div>
+
+                <div>
+                    <label for="editDescInput" class="block text-xs font-bold text-stone-600 mb-1">教材說明</label>
+                    <textarea id="editDescInput" rows="2" maxlength="500"
+                              class="w-full px-3.5 py-2 rounded-xl border border-[#DDD5C5] focus:outline-none focus:ring-2 focus:ring-chalk/30 focus:border-chalk text-sm"></textarea>
+                </div>
+
+                <!-- HTML 程式碼區 + 快速替換檔案 -->
+                <div class="space-y-2 pt-2 border-t border-[#EFEAE0]">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <label for="editCodeTextarea" class="text-xs font-bold text-stone-600">HTML 原始碼（可直接修改或上傳新版覆蓋）</label>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span id="editCodeSizeHint" class="text-xs font-mono text-stone-500">0 KB</span>
+                            <label class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold cursor-pointer transition">
+                                <span>📂 選新檔案覆蓋</span>
+                                <input type="file" id="editReplaceFileInput" accept=".html,.htm" class="hidden">
+                            </label>
+                            <button type="button" id="editPreviewBtn" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold transition">
+                                👁️ 預覽修改
+                            </button>
+                            <button type="button" id="editDownloadBtn" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold transition">
+                                ⬇️ 下載備份
+                            </button>
+                        </div>
+                    </div>
+                    <textarea id="editCodeTextarea" rows="12"
+                              class="w-full p-3.5 rounded-xl border border-[#DDD5C5] bg-[#FCFBF8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-chalk/30 focus:border-chalk font-mono text-xs leading-relaxed"></textarea>
+                </div>
+
+                <div id="editStatusMsg" class="hidden text-sm font-bold rounded-xl px-4 py-2.5"></div>
+            </div>
+
+            <div class="px-6 py-4 bg-[#FAF8F3] border-t border-[#EFEAE0] flex items-center justify-end gap-2.5 shrink-0">
+                <button type="button" data-close-modal="editModal" class="px-4 py-2.5 rounded-xl border border-stone-300 text-stone-600 hover:bg-stone-100 text-sm font-medium transition">取消</button>
+                <button type="button" id="submitEditBtn" class="px-6 py-2.5 rounded-xl bg-chalk hover:bg-chalk-dark text-white text-sm font-bold shadow-sm transition">儲存更新</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 4. 分享與 QR Code 彈窗 ==================== -->
+    <div id="shareModal" class="fixed inset-0 bg-stone-900/60 modal-backdrop z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl border border-[#E6DFD1] shadow-2xl overflow-hidden">
+            <div class="bg-chalk text-white px-6 py-4 flex items-center justify-between">
+                <div class="min-w-0 pr-3">
+                    <span id="shareModalCategory" class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/20 text-amber-200 mb-1"></span>
+                    <h2 id="shareModalTitle" class="font-serif text-lg font-bold truncate">分享教材</h2>
+                </div>
+                <button type="button" data-close-modal="shareModal" class="text-white/80 hover:text-white text-2xl leading-none shrink-0">&times;</button>
+            </div>
+
+            <div class="p-6 space-y-4">
+                <div id="qrcode-container"></div>
+
+                <div class="flex justify-center">
+                    <button type="button" id="downloadQrBtn" class="inline-flex items-center gap-1.5 text-xs font-bold text-chalk hover:text-chalk-dark px-3 py-1.5 rounded-lg bg-chalk-soft hover:bg-emerald-100 transition">
+                        <span>⬇️</span>
+                        <span>下載 QR Code 圖片（可貼入學習單／簡報）</span>
+                    </button>
+                </div>
+
+                <div>
+                    <label for="shareUrlInput" class="block text-xs font-bold text-stone-500 mb-1">專屬分享網址</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="shareUrlInput" readonly
+                               class="flex-1 px-3 py-2.5 rounded-xl border border-[#DDD5C5] bg-[#FAF8F3] font-mono text-xs text-stone-700">
+                        <button type="button" id="copyShareUrlBtn" class="px-4 py-2.5 rounded-xl bg-ochre hover:bg-amber-700 text-white font-bold text-xs shrink-0 transition">複製</button>
+                    </div>
+                </div>
+
+                <a id="openShareLinkBtn" href="#" target="_blank" rel="noopener noreferrer"
+                   class="block w-full text-center py-3 rounded-xl bg-chalk hover:bg-chalk-dark text-white font-bold text-sm shadow-sm transition">
+                    🚀 在新分頁開啟教材
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 5. 刪除確認彈窗 ==================== -->
+    <div id="deleteConfirmModal" class="fixed inset-0 bg-stone-900/60 modal-backdrop z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-2xl border border-rose-200 shadow-2xl overflow-hidden">
+            <div class="bg-rose-600 text-white px-6 py-4">
+                <h2 class="font-serif text-lg font-bold">確認刪除教材？</h2>
+            </div>
+            <div class="p-6 space-y-4">
+                <p id="deleteConfirmText" class="text-sm text-stone-700 leading-relaxed"></p>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" data-close-modal="deleteConfirmModal" class="px-4 py-2 rounded-xl border border-stone-300 text-stone-600 hover:bg-stone-100 text-sm font-medium transition">取消</button>
+                    <button type="button" id="confirmDeleteBtn" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold shadow-sm transition">確定刪除</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 6. Firebase 設定說明與雜湊工具彈窗 ==================== -->
+    <div id="setupModal" class="fixed inset-0 bg-stone-900/60 modal-backdrop z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-3xl max-h-[90vh] rounded-2xl border border-[#E6DFD1] shadow-2xl flex flex-col overflow-hidden">
+            <div class="bg-chalk text-white px-6 py-4 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2">
+                    <span class="text-lg">📖</span>
+                    <h2 class="font-serif text-lg font-bold">1313入口網・Firebase Firestore 串接說明</h2>
+                </div>
+                <button type="button" data-close-modal="setupModal" class="text-white/80 hover:text-white text-2xl leading-none">&times;</button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-5 text-sm text-stone-700 leading-relaxed">
+                <div class="bg-chalk-soft border border-chalk/20 rounded-xl p-4">
+                    <p class="font-bold text-chalk mb-1">💡 專案資料夾中已附完整教學檔</p>
+                    <p class="text-xs text-stone-600">詳細圖文步驟請參閱資料夾內的 <code class="font-mono bg-white px-1.5 py-0.5 rounded">SETUP_FIREBASE.md</code> 與安全規則檔 <code class="font-mono bg-white px-1.5 py-0.5 rounded">firestore.rules</code>。</p>
+                </div>
+
+                <ol class="space-y-3 list-decimal list-inside">
+                    <li>前往 <strong>Firebase Console</strong> 建立免費專案，開啟 <strong>Firestore Database</strong>（正式環境模式）。</li>
+                    <li>開啟 <strong>Authentication</strong> → 啟用「<strong>電子郵件/密碼</strong>」→ 在 Users 新增一組老師專用帳號與密碼。</li>
+                    <li>將專案資料夾中的 <code class="font-mono bg-stone-100 px-1.5 py-0.5 rounded">firestore.rules</code> 內容貼到 Firestore「規則」分頁並發布（記得將規則裡的老師信箱改為您的信箱）。</li>
+                    <li>在專案設定新增「網頁應用程式 (Web)」，複製 <code class="font-mono bg-stone-100 px-1.5 py-0.5 rounded">firebaseConfig</code> 貼回本檔 <code class="font-mono bg-stone-100 px-1.5 py-0.5 rounded">index.html</code> 頂部設定區，並填入 <code class="font-mono bg-stone-100 px-1.5 py-0.5 rounded">ADMIN_AUTH_EMAIL</code>。</li>
+                </ol>
+
+                <!-- 安全的 SHA-256 密碼雜湊計算工具 -->
+                <div class="border-t border-[#EFEAE0] pt-4">
+                    <h3 class="font-serif font-bold text-base text-chalk mb-2">🔐 本機模式密碼雜湊產生器（SHA-256）</h3>
+                    <p class="text-xs text-stone-500 mb-3">若未來想更換本機預覽模式的管理者密碼，請在此輸入新密碼產生單向 SHA-256 雜湊值，再取代程式碼中的 <code class="font-mono">ADMIN_PASSWORD_HASH</code>（原始碼絕不存放明文密碼）。</p>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="password" id="hashGenInput" placeholder="輸入欲加密的新密碼（已遮罩）"
+                               class="flex-1 px-3.5 py-2 rounded-xl border border-[#DDD5C5] text-sm">
+                        <button type="button" id="hashGenBtn" class="px-4 py-2 rounded-xl bg-chalk hover:bg-chalk-dark text-white text-xs font-bold transition shrink-0">計算 SHA-256</button>
+                    </div>
+                    <div id="hashGenOutputWrap" class="hidden mt-2 flex items-center gap-2">
+                        <input type="text" id="hashGenOutput" readonly class="flex-1 px-3 py-2 rounded-lg bg-stone-100 font-mono text-xs text-stone-700 border border-stone-200">
+                        <button type="button" id="hashGenCopyBtn" class="px-3 py-2 rounded-lg bg-ochre text-white text-xs font-bold shrink-0">複製</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-6 py-3.5 bg-[#FAF8F3] border-t border-[#EFEAE0] flex justify-end shrink-0">
+                <button type="button" data-close-modal="setupModal" class="px-5 py-2 rounded-xl bg-chalk text-white text-sm font-bold">知道了</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast 通知容器 -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ==================== 主程式 (ES Module + Firebase v11 SDK) ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js";
+        import {
+            getFirestore, collection, doc, getDoc, getDocs,
+            query, orderBy, writeBatch, serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js";
+        import {
+            getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js";
+
+        // =========================================================================
+        // ▼▼▼▼▼【系統設定區】完成 Firebase 建置後，請填入您的設定值 ▼▼▼▼▼
+        // =========================================================================
+        const FIREBASE_CONFIG = {
+            apiKey: "AIzaSyB6UqO0buwYkT_tqAN17FX6riBuGB1A58A",
+            authDomain: "portal-1313-ccd6d.firebaseapp.com",
+            projectId: "portal-1313-ccd6d",
+            storageBucket: "portal-1313-ccd6d.firebasestorage.app",
+            messagingSenderId: "701736234414",
+            appId: "1:701736234414:web:e7871ce38cff70fc6bac3f"
+        };
+
+        // 老師在 Firebase Authentication 建立的管理者信箱清單（首位為預設帶入帳號，解鎖時只需輸入密碼）
+        const ADMIN_AUTH_EMAILS = ["oaoadna@lmjh.tp.edu.tw", "oaoadna@gmail.com"];
+        const ADMIN_AUTH_EMAIL = ADMIN_AUTH_EMAILS[0];
+
+        // 本機預覽模式用的管理者通行碼單向 SHA-256 雜湊特徵（嚴禁存放明文）
+        const ADMIN_PASSWORD_HASH = "7bb3615c6fffb5c6aa3c9a16bf2217dd103ee3b5af80048b183e2d705467c7ef";
+
+        // 預設分類標籤（順序固定顯示於入口網與表單中）
+        const DEFAULT_CATEGORIES = ["語文能力", "形音義", "作文", "成語"];
+
+        // 單一 Firestore chunk 最大 UTF-8 位元組數（安全低於 Firestore 1 MiB 限制）
+        const CHUNK_MAX_BYTES = 700000;
+        const MAX_CHUNKS = 20;
+        // =========================================================================
+
+        // --- 狀態管理 ---
+        const isFirebaseConfigured = Boolean(
+            FIREBASE_CONFIG.projectId &&
+            FIREBASE_CONFIG.projectId !== "YOUR_PROJECT_ID" &&
+            FIREBASE_CONFIG.apiKey &&
+            FIREBASE_CONFIG.apiKey !== "YOUR_API_KEY"
+        );
+
+        let db = null;
+        let auth = null;
+        let allPages = [];
+        let activeCategory = "ALL";
+        let searchQuery = "";
+        let sortMode = "updatedDesc";
+        let isAdminUnlocked = false;
+        let createMode = "file"; // 'file' | 'code'
+        let pendingFileContent = "";
+        let editingPageId = null;
+        let deletingPage = null;
+
+        // --- 工具函式 ---
+        const textEncoder = new TextEncoder();
+
+        function escapeHtml(str = "") {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function getUtf8ByteLength(str = "") {
+            return textEncoder.encode(str).length;
+        }
+
+        function formatBytes(bytes = 0) {
+            if (!bytes || bytes < 1024) return `${bytes || 0} B`;
+            if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+            return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+        }
+
+        function formatDate(ts) {
+            if (!ts) return "";
+            const d = ts instanceof Date ? ts : (typeof ts.toDate === "function" ? ts.toDate() : new Date(ts));
+            if (isNaN(d.getTime())) return "";
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, "0");
+            const day = String(d.getDate()).padStart(2, "0");
+            return `${y}/${m}/${day}`;
+        }
+
+        function toMillis(ts) {
+            if (!ts) return 0;
+            if (typeof ts.toMillis === "function") return ts.toMillis();
+            if (ts instanceof Date) return ts.getTime();
+            const n = Number(ts);
+            return isNaN(n) ? new Date(ts).getTime() || 0 : n;
+        }
+
+        function generateShortId() {
+            const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
+            let out = "p";
+            for (let i = 0; i < 7; i++) {
+                out += chars[Math.floor(Math.random() * chars.length)];
+            }
+            return out;
+        }
+
+        // 依 UTF-8 位元組安全切割字串，絕不切斷中文字或 emoji 的代理對
+        function splitIntoUtf8Chunks(str, maxBytes = CHUNK_MAX_BYTES) {
+            if (!str) return [""];
+            const chunks = [];
+            let current = "";
+            let currentBytes = 0;
+
+            for (const ch of str) {
+                const chBytes = textEncoder.encode(ch).length;
+                if (currentBytes + chBytes > maxBytes && current.length > 0) {
+                    chunks.push(current);
+                    current = ch;
+                    currentBytes = chBytes;
+                } else {
+                    current += ch;
+                    currentBytes += chBytes;
+                }
+            }
+            if (current.length > 0 || chunks.length === 0) {
+                chunks.push(current);
+            }
+            return chunks;
+        }
+
+        // 標準 Web Crypto API SHA-256（若為 file:// 非安全環境則自動退回純 JS SHA-256 實作）
+        async function computeSha256Hex(text) {
+            const bytes = textEncoder.encode(text);
+            if (window.crypto && window.crypto.subtle) {
+                const digest = await window.crypto.subtle.digest("SHA-256", bytes);
+                return Array.from(new Uint8Array(digest))
+                    .map(b => b.toString(16).padStart(2, "0"))
+                    .join("");
+            }
+            return fallbackSha256Hex(bytes);
+        }
+
+        function fallbackSha256Hex(bytes) {
+            const K = [
+                0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+                0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+                0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+                0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+                0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+                0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+                0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+                0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+            ];
+            let h0=0x6a09e667,h1=0xbb67ae85,h2=0x3c6ef372,h3=0xa54ff53a,h4=0x510e527f,h5=0x9b05688c,h6=0x1f83d9ab,h7=0x5be0cd19;
+            const l = bytes.length;
+            const bitLen = l * 8;
+            const padLen = ((l + 9 + 63) >> 6) << 6;
+            const padded = new Uint8Array(padLen);
+            padded.set(bytes);
+            padded[l] = 0x80;
+            const view = new DataView(padded.buffer);
+            view.setUint32(padLen - 8, Math.floor(bitLen / 0x100000000), false);
+            view.setUint32(padLen - 4, bitLen >>> 0, false);
+            const W = new Uint32Array(64);
+            for (let i = 0; i < padLen; i += 64) {
+                for (let t = 0; t < 16; t++) W[t] = view.getUint32(i + t * 4, false);
+                for (let t = 16; t < 64; t++) {
+                    const s0 = ((W[t-15]>>>7)|(W[t-15]<<25)) ^ ((W[t-15]>>>18)|(W[t-15]<<14)) ^ (W[t-15]>>>3);
+                    const s1 = ((W[t-2]>>>17)|(W[t-2]<<15)) ^ ((W[t-2]>>>19)|(W[t-2]<<13)) ^ (W[t-2]>>>10);
+                    W[t] = (W[t-16] + s0 + W[t-7] + s1) >>> 0;
+                }
+                let a=h0,b=h1,c=h2,d=h3,e=h4,f=h5,g=h6,h=h7;
+                for (let t = 0; t < 64; t++) {
+                    const S1 = ((e>>>6)|(e<<26)) ^ ((e>>>11)|(e<<21)) ^ ((e>>>25)|(e<<7));
+                    const ch = (e & f) ^ ((~e) & g);
+                    const temp1 = (h + S1 + ch + K[t] + W[t]) >>> 0;
+                    const S0 = ((a>>>2)|(a<<30)) ^ ((a>>>13)|(a<<19)) ^ ((a>>>22)|(a<<10));
+                    const maj = (a & b) ^ (a & c) ^ (b & c);
+                    const temp2 = (S0 + maj) >>> 0;
+                    h=g; g=f; f=e; e=(d+temp1)>>>0; d=c; c=b; b=a; a=(temp1+temp2)>>>0;
+                }
+                h0=(h0+a)>>>0; h1=(h1+b)>>>0; h2=(h2+c)>>>0; h3=(h3+d)>>>0;
+                h4=(h4+e)>>>0; h5=(h5+f)>>>0; h6=(h6+g)>>>0; h7=(h7+h)>>>0;
+            }
+            return [h0,h1,h2,h3,h4,h5,h6,h7].map(v => v.toString(16).padStart(8, "0")).join("");
+        }
+
+        // 分類視覺配色
+        const CATEGORY_THEMES = {
+            "語文能力": { badge: "bg-blue-50 text-blue-800 border-blue-200", bar: "bg-blue-600" },
+            "形音義":   { badge: "bg-emerald-50 text-emerald-800 border-emerald-200", bar: "bg-emerald-600" },
+            "作文":     { badge: "bg-amber-50 text-amber-800 border-amber-200", bar: "bg-amber-500" },
+            "成語":     { badge: "bg-rose-50 text-rose-800 border-rose-200", bar: "bg-rose-600" },
+        };
+        const FALLBACK_THEMES = [
+            { badge: "bg-violet-50 text-violet-800 border-violet-200", bar: "bg-violet-600" },
+            { badge: "bg-teal-50 text-teal-800 border-teal-200", bar: "bg-teal-600" },
+            { badge: "bg-cyan-50 text-cyan-800 border-cyan-200", bar: "bg-cyan-600" },
+            { badge: "bg-orange-50 text-orange-800 border-orange-200", bar: "bg-orange-500" },
+        ];
+
+        function getCategoryTheme(cat = "") {
+            if (CATEGORY_THEMES[cat]) return CATEGORY_THEMES[cat];
+            let hash = 0;
+            for (const ch of cat) hash = ((hash << 5) - hash) + ch.charCodeAt(0);
+            return FALLBACK_THEMES[Math.abs(hash) % FALLBACK_THEMES.length];
+        }
+
+        function showToast(message, type = "success") {
+            const container = document.getElementById("toastContainer");
+            const el = document.createElement("div");
+            const style = type === "error"
+                ? "bg-rose-600 text-white"
+                : type === "info"
+                    ? "bg-stone-800 text-white"
+                    : "bg-chalk text-white";
+            el.className = `${style} px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 pointer-events-auto transition-all duration-300 translate-y-2 opacity-0`;
+            el.textContent = message;
+            container.appendChild(el);
+            requestAnimationFrame(() => {
+                el.classList.remove("translate-y-2", "opacity-0");
+            });
+            setTimeout(() => {
+                el.classList.add("translate-y-2", "opacity-0");
+                setTimeout(() => el.remove(), 300);
+            }, 2800);
+        }
+
+        function getShareUrl(id) {
+            const url = new URL(window.location.href);
+            url.search = `?id=${encodeURIComponent(id)}`;
+            url.hash = "";
+            return url.toString();
+        }
+
+        // =========================================================================
+        // 儲存層抽象（自動切換 Firebase Firestore 或 本機 LocalStorage 展示模式）
+        // =========================================================================
+        const LOCAL_STORAGE_KEY = "portal_1313_demo_pages_v1";
+
+        function buildDemoHtml(title, category, bodyText) {
+            return `<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>${escapeHtml(title)}｜1313入口網範例</title>
+<style>
+  body{font-family:"Noto Sans TC",sans-serif;background:#FAF8F3;color:#24292E;margin:0;padding:2rem;display:flex;justify-content:center}
+  .box{background:#fff;border:1px solid #E6DFD1;border-radius:16px;max-width:680px;width:100%;padding:2rem;box-shadow:0 8px 24px rgba(31,78,70,.08)}
+  .tag{display:inline-block;padding:4px 12px;border-radius:999px;background:#EBF4F1;color:#1F4E46;font-weight:700;font-size:.85rem}
+  h1{color:#1F4E46;margin:.8rem 0}
+  p{line-height:1.8;color:#444}
+  .btn{display:inline-block;margin-top:1.5rem;padding:.65rem 1.25rem;border-radius:10px;background:#1F4E46;color:#fff;text-decoration:none;font-weight:700}
+</style>
+</head>
+<body>
+  <div class="box">
+    <span class="tag">${escapeHtml(category)}</span>
+    <h1>${escapeHtml(title)}</h1>
+    <p>${escapeHtml(bodyText)}</p>
+    <p>這是一份由「1313入口網」本機預覽模式建立的示範互動頁。管理者解鎖後可直接線上編輯此頁程式碼並即時更新！</p>
+    <a class="btn" href="./">← 返回 1313入口網</a>
+  </div>
+</body>
+</html>`;
+        }
+
+        function seedLocalDemoIfNeeded() {
+            const existing = localStorage.getItem(LOCAL_STORAGE_KEY);
+            if (existing) return;
+            const now = Date.now();
+            const samples = [
+                {
+                    id: "demo-yuwen",
+                    title: "文言文閱讀理解・課堂快問快答",
+                    category: "語文能力",
+                    description: "精選國中必讀古文文意判斷與句型分析，適合課前暖身與課後檢測。",
+                    createdAt: now - 3600 * 1000 * 72,
+                    updatedAt: now - 3600 * 1000 * 2,
+                    html: buildDemoHtml("文言文閱讀理解・課堂快問快答", "語文能力", "透過情境提問引導學生掌握古文主旨、虛詞用法與作者心境轉折。")
+                },
+                {
+                    id: "demo-xingyinyi",
+                    title: "段考國字注音百題練習神器（範例）",
+                    category: "形音義",
+                    description: "整合閃卡記憶、大卷瀏覽與錯題特訓，強化易錯形近字與一字多音辨析。",
+                    createdAt: now - 3600 * 1000 * 48,
+                    updatedAt: now - 3600 * 1000 * 12,
+                    html: buildDemoHtml("段考國字注音百題練習神器（範例）", "形音義", "涵蓋形近字辨析、破音字讀音與重要語詞釋義。")
+                },
+                {
+                    id: "demo-zuowen",
+                    title: "會考素養寫作・生活取材引導錦囊",
+                    category: "作文",
+                    description: "從審題立意、段落鋪陳到感官摹寫，一步步完成有溫度的記敘抒情文。",
+                    createdAt: now - 3600 * 1000 * 24,
+                    updatedAt: now - 3600 * 1000 * 6,
+                    html: buildDemoHtml("會考素養寫作・生活取材引導錦囊", "作文", "結合生活情境提問與實例引導，幫助學生快速打開寫作靈感。")
+                },
+                {
+                    id: "demo-chengyu",
+                    title: "成語方城市・情境配合挑戰賽",
+                    category: "成語",
+                    description: "將常見易混淆成語融入生活語境，透過配對練習加深運用印象。",
+                    createdAt: now - 3600 * 1000 * 10,
+                    updatedAt: now - 3600 * 1000 * 1,
+                    html: buildDemoHtml("成語方城市・情境配合挑戰賽", "成語", "區分近義成語與褒貶誤用，讓寫作與閱讀測驗更得心應手。")
+                }
+            ].map(item => ({
+                ...item,
+                sizeBytes: getUtf8ByteLength(item.html),
+                chunkCount: 1
+            }));
+            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(samples));
+        }
+
+        function readLocalStore() {
+            seedLocalDemoIfNeeded();
+            try {
+                return JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || "[]");
+            } catch {
+                return [];
+            }
+        }
+
+        function writeLocalStore(items) {
+            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(items));
+        }
+
+        const storageApi = {
+            async listPages() {
+                if (!isFirebaseConfigured) {
+                    return readLocalStore().map(({ html, ...meta }) => meta);
+                }
+                const snap = await getDocs(collection(db, "pages"));
+                return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            },
+
+            async getPageWithHtml(id) {
+                if (!isFirebaseConfigured) {
+                    const item = readLocalStore().find(p => p.id === id);
+                    if (!item) return null;
+                    return item;
+                }
+                const metaSnap = await getDoc(doc(db, "pages", id));
+                if (!metaSnap.exists()) return null;
+                const meta = { id: metaSnap.id, ...metaSnap.data() };
+
+                const chunksSnap = await getDocs(
+                    query(collection(db, "pages", id, "chunks"), orderBy("index", "asc"))
+                );
+                const html = chunksSnap.docs.map(d => d.data().data || "").join("");
+                return { ...meta, html };
+            },
+
+            async createPage({ id, title, category, description, html }) {
+                const sizeBytes = getUtf8ByteLength(html);
+                const chunks = splitIntoUtf8Chunks(html, CHUNK_MAX_BYTES);
+                if (chunks.length > MAX_CHUNKS) {
+                    throw new Error(`檔案過大（超過 ${MAX_CHUNKS} 個分塊上限），請精簡後再試。`);
+                }
+
+                if (!isFirebaseConfigured) {
+                    const items = readLocalStore();
+                    if (items.some(p => p.id === id)) {
+                        throw new Error(`ID「${id}」已經存在，請換一個名稱。`);
+                    }
+                    const now = Date.now();
+                    items.unshift({
+                        id, title, category, description, sizeBytes,
+                        chunkCount: chunks.length,
+                        createdAt: now,
+                        updatedAt: now,
+                        html
+                    });
+                    writeLocalStore(items);
+                    return;
+                }
+
+                const pageRef = doc(db, "pages", id);
+                const existing = await getDoc(pageRef);
+                if (existing.exists()) {
+                    throw new Error(`ID「${id}」已經存在，請換一個名稱。`);
+                }
+
+                const batch = writeBatch(db);
+                batch.set(pageRef, {
+                    id,
+                    title,
+                    category,
+                    description,
+                    sizeBytes,
+                    chunkCount: chunks.length,
+                    createdAt: serverTimestamp(),
+                    updatedAt: serverTimestamp()
+                });
+                chunks.forEach((data, idx) => {
+                    batch.set(doc(db, "pages", id, "chunks", String(idx)), {
+                        index: idx,
+                        data
+                    });
+                });
+                await batch.commit();
+            },
+
+            async updatePage({ id, title, category, description, html }) {
+                const sizeBytes = getUtf8ByteLength(html);
+                const chunks = splitIntoUtf8Chunks(html, CHUNK_MAX_BYTES);
+                if (chunks.length > MAX_CHUNKS) {
+                    throw new Error(`檔案過大（超過 ${MAX_CHUNKS} 個分塊上限），請精簡後再試。`);
+                }
+
+                if (!isFirebaseConfigured) {
+                    const items = readLocalStore();
+                    const idx = items.findIndex(p => p.id === id);
+                    if (idx === -1) throw new Error("找不到此教材。");
+                    items[idx] = {
+                        ...items[idx],
+                        title,
+                        category,
+                        description,
+                        sizeBytes,
+                        chunkCount: chunks.length,
+                        updatedAt: Date.now(),
+                        html
+                    };
+                    writeLocalStore(items);
+                    return;
+                }
+
+                const pageRef = doc(db, "pages", id);
+                const existingSnap = await getDoc(pageRef);
+                if (!existingSnap.exists()) throw new Error("找不到此教材，可能已被刪除。");
+                const oldChunkCount = Number(existingSnap.data().chunkCount || 0);
+
+                const batch = writeBatch(db);
+                batch.update(pageRef, {
+                    title,
+                    category,
+                    description,
+                    sizeBytes,
+                    chunkCount: chunks.length,
+                    updatedAt: serverTimestamp()
+                });
+
+                chunks.forEach((data, idx) => {
+                    batch.set(doc(db, "pages", id, "chunks", String(idx)), {
+                        index: idx,
+                        data
+                    });
+                });
+
+                // 清理多餘的舊分塊
+                for (let idx = chunks.length; idx < oldChunkCount; idx++) {
+                    batch.delete(doc(db, "pages", id, "chunks", String(idx)));
+                }
+                await batch.commit();
+            },
+
+            async deletePage(id) {
+                if (!isFirebaseConfigured) {
+                    const items = readLocalStore().filter(p => p.id !== id);
+                    writeLocalStore(items);
+                    return;
+                }
+
+                const chunksSnap = await getDocs(collection(db, "pages", id, "chunks"));
+                const batch = writeBatch(db);
+                chunksSnap.docs.forEach(d => batch.delete(d.ref));
+                batch.delete(doc(db, "pages", id));
+                await batch.commit();
+            }
+        };
+
+        // =========================================================================
+        // Firebase 初始化
+        // =========================================================================
+        if (isFirebaseConfigured) {
+            const app = initializeApp(FIREBASE_CONFIG);
+            db = getFirestore(app);
+            auth = getAuth(app);
+        }
+
+        // =========================================================================
+        // 路由分流：直連呈現模式 (?id=xxx) vs 主入口網模式
+        // =========================================================================
+        const urlParams = new URLSearchParams(window.location.search);
+        const targetPageId = urlParams.get("id");
+
+        if (targetPageId) {
+            runDirectViewer(targetPageId);
+        } else {
+            initPortalApp();
+        }
+
+        async function runDirectViewer(id) {
+            const viewerEl = document.getElementById("viewer-loading");
+            const spinner = document.getElementById("viewer-spinner");
+            const titleEl = document.getElementById("viewer-title");
+            const msgEl = document.getElementById("viewer-message");
+            const errActions = document.getElementById("viewer-error-actions");
+
+            viewerEl.classList.remove("hidden");
+
+            try {
+                const page = await storageApi.getPageWithHtml(id);
+                if (!page || !page.html) {
+                    throw new Error(`找不到編號為「${id}」的教材，請確認網址是否正確。`);
+                }
+                document.open();
+                document.write(page.html);
+                document.close();
+            } catch (err) {
+                spinner.classList.add("hidden");
+                titleEl.textContent = "無法載入教材";
+                titleEl.classList.replace("text-chalk", "text-rose-700");
+                msgEl.textContent = err.message || "讀取時發生未知錯誤，請稍後再試。";
+                errActions.classList.remove("hidden");
+            }
+        }
+
+        // =========================================================================
+        // 主入口網初始化與互動邏輯
+        // =========================================================================
+        function initPortalApp() {
+            document.getElementById("main-app").classList.remove("hidden");
+
+            const badge = document.getElementById("storageModeBadge");
+            const demoBanner = document.getElementById("demoBanner");
+
+            if (isFirebaseConfigured) {
+                badge.textContent = "☁️ Firebase 雲端";
+                badge.classList.add("bg-emerald-400/20", "text-emerald-100");
+                onAuthStateChanged(auth, (user) => {
+                    setAdminState(Boolean(user));
+                });
+            } else {
+                badge.textContent = "🧪 本機預覽模式";
+                demoBanner.classList.remove("hidden");
+                if (sessionStorage.getItem("portal_1313_admin_unlocked") === "1") {
+                    setAdminState(true);
+                }
+            }
+
+            bindEvents();
+            refreshPages();
+        }
+
+        function setAdminState(unlocked) {
+            isAdminUnlocked = unlocked;
+            document.getElementById("adminUnlockBtn").classList.toggle("hidden", unlocked);
+            document.getElementById("adminActiveControls").classList.toggle("hidden", !unlocked);
+            document.getElementById("adminToolbar").classList.toggle("hidden", !unlocked);
+            renderCards();
+        }
+
+        async function refreshPages() {
+            const container = document.getElementById("cardContainer");
+            container.innerHTML = `
+                <div class="col-span-full py-16 text-center text-stone-500">
+                    <div class="w-9 h-9 border-4 border-chalk/20 border-t-chalk rounded-full animate-spin mx-auto mb-3"></div>
+                    <p class="text-sm">正在載入教材清單...</p>
+                </div>`;
+            try {
+                allPages = await storageApi.listPages();
+                renderCategoryBar();
+                renderCards();
+            } catch (err) {
+                container.innerHTML = `
+                    <div class="col-span-full bg-rose-50 border border-rose-200 rounded-2xl p-8 text-center text-rose-800">
+                        <p class="font-serif font-bold text-lg mb-2">無法讀取教材清單</p>
+                        <p class="text-sm mb-4">${escapeHtml(err.message || "請檢查 Firebase 設定與網路連線。")}</p>
+                        <button type="button" id="retryLoadBtn" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-bold hover:bg-rose-700 transition">重新載入</button>
+                    </div>`;
+                document.getElementById("retryLoadBtn")?.addEventListener("click", refreshPages);
+            }
+        }
+
+        function getOrderedCategories() {
+            const extras = [];
+            const seen = new Set(DEFAULT_CATEGORIES);
+            for (const p of allPages) {
+                const c = (p.category || "").trim();
+                if (c && !seen.has(c)) {
+                    seen.add(c);
+                    extras.push(c);
+                }
+            }
+            extras.sort((a, b) => a.localeCompare(b, "zh-Hant"));
+            return [...DEFAULT_CATEGORIES, ...extras];
+        }
+
+        function renderCategoryBar() {
+            const bar = document.getElementById("categoryBar");
+            const categories = getOrderedCategories();
+            const counts = {};
+            for (const p of allPages) {
+                const c = (p.category || "").trim();
+                counts[c] = (counts[c] || 0) + 1;
+            }
+
+            const pills = [
+                { key: "ALL", label: "全部", count: allPages.length },
+                ...categories.map(c => ({ key: c, label: c, count: counts[c] || 0 }))
+            ];
+
+            bar.innerHTML = pills.map(p => {
+                const isActive = activeCategory === p.key;
+                return `
+                    <button type="button" data-category="${escapeHtml(p.key)}"
+                            class="cat-pill inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold border ${isActive ? "cat-pill-active" : "bg-[#FAF8F3] text-stone-700 border-[#DFD7C8] hover:border-chalk hover:text-chalk"}">
+                        <span>${escapeHtml(p.label)}</span>
+                        <span class="px-1.5 py-0.5 rounded-full text-[10px] ${isActive ? "bg-white/20 text-white" : "bg-stone-200/80 text-stone-600"}">${p.count}</span>
+                    </button>`;
+            }).join("");
+
+            bar.querySelectorAll("button[data-category]").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    activeCategory = btn.dataset.category;
+                    renderCategoryBar();
+                    renderCards();
+                });
+            });
+        }
+
+        function getFilteredAndSortedPages() {
+            const q = searchQuery.trim().toLowerCase();
+            let list = allPages.filter(p => {
+                if (activeCategory !== "ALL" && (p.category || "") !== activeCategory) {
+                    return false;
+                }
+                if (!q) return true;
+                const haystack = `${p.title || ""} ${p.description || ""} ${p.category || ""} ${p.id || ""}`.toLowerCase();
+                return haystack.includes(q);
+            });
+
+            list.sort((a, b) => {
+                switch (sortMode) {
+                    case "createdDesc":
+                        return toMillis(b.createdAt) - toMillis(a.createdAt);
+                    case "createdAsc":
+                        return toMillis(a.createdAt) - toMillis(b.createdAt);
+                    case "titleAsc":
+                        return (a.title || "").localeCompare(b.title || "", "zh-Hant");
+                    case "categoryAsc": {
+                        const catCmp = (a.category || "").localeCompare(b.category || "", "zh-Hant");
+                        return catCmp !== 0 ? catCmp : (a.title || "").localeCompare(b.title || "", "zh-Hant");
+                    }
+                    case "updatedDesc":
+                    default:
+                        return toMillis(b.updatedAt || b.createdAt) - toMillis(a.updatedAt || a.createdAt);
+                }
+            });
+
+            return list;
+        }
+
+        function renderCards() {
+            const container = document.getElementById("cardContainer");
+            const countText = document.getElementById("resultCountText");
+            const resetBtn = document.getElementById("resetFiltersBtn");
+
+            const filtered = getFilteredAndSortedPages();
+            const isFiltered = activeCategory !== "ALL" || searchQuery.trim() !== "";
+
+            countText.textContent = isFiltered
+                ? `顯示 ${filtered.length} / ${allPages.length} 份教材`
+                : `共 ${allPages.length} 份教材`;
+            resetBtn.classList.toggle("hidden", !isFiltered);
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full bg-white border border-dashed border-[#D5CCB8] rounded-2xl p-12 text-center">
+                        <div class="text-4xl mb-3">${isFiltered ? "🔎" : "📚"}</div>
+                        <p class="font-serif font-bold text-stone-700 text-lg mb-1">
+                            ${isFiltered ? "找不到符合條件的教材" : "目前還沒有任何教材"}
+                        </p>
+                        <p class="text-sm text-stone-500 mb-5">
+                            ${isFiltered ? "試試更換搜尋關鍵字或切換其他分類標籤。" : (isAdminUnlocked ? "點擊上方「新增 HTML 教材」發布第一份互動資源吧！" : "請由老師解鎖管理者模式後上架教材。")}
+                        </p>
+                        ${isFiltered
+                            ? `<button type="button" id="emptyResetBtn" class="px-4 py-2 rounded-xl bg-chalk text-white text-sm font-bold hover:bg-chalk-dark transition">顯示全部教材</button>`
+                            : ""}
+                    </div>`;
+                document.getElementById("emptyResetBtn")?.addEventListener("click", resetFilters);
+                return;
+            }
+
+            container.innerHTML = filtered.map(page => {
+                const theme = getCategoryTheme(page.category);
+                const shareHref = `?id=${encodeURIComponent(page.id)}`;
+                const dateStr = formatDate(page.updatedAt || page.createdAt);
+                const sizeStr = formatBytes(page.sizeBytes);
+
+                return `
+                    <article class="edu-card rounded-2xl overflow-hidden flex flex-col">
+                        <div class="h-1.5 ${theme.bar}"></div>
+                        <div class="p-5 flex-1 flex flex-col">
+                            <!-- 分類與日期 -->
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border ${theme.badge}">
+                                    ${escapeHtml(page.category || "未分類")}
+                                </span>
+                                <span class="text-[11px] text-stone-400 font-mono" title="最後更新日期">${escapeHtml(dateStr)}</span>
+                            </div>
+
+                            <!-- 標題與說明 -->
+                            <h3 class="font-serif font-bold text-lg text-ink leading-snug line-clamp-2 mb-2">
+                                ${escapeHtml(page.title || page.id)}
+                            </h3>
+                            <p class="text-sm text-stone-600 leading-relaxed line-clamp-3 flex-1">
+                                ${escapeHtml(page.description || "尚未填寫教材說明")}
+                            </p>
+
+                            <!-- 中繼資訊 -->
+                            <div class="mt-4 pt-3 border-t border-[#F2EDE3] flex items-center justify-between gap-2 text-[11px] text-stone-400 font-mono">
+                                <span class="truncate" title="網址 ID">#${escapeHtml(page.id)}</span>
+                                <span class="shrink-0">${escapeHtml(sizeStr)}</span>
+                            </div>
+
+                            <!-- 操作按鈕列 -->
+                            <div class="mt-3.5 flex items-center gap-2">
+                                <a href="${shareHref}" target="_blank" rel="noopener noreferrer"
+                                   class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-chalk hover:bg-chalk-dark text-white text-xs font-bold transition">
+                                    <span>🚀</span>
+                                    <span>開啟教材</span>
+                                </a>
+                                <button type="button" data-action="share" data-id="${escapeHtml(page.id)}"
+                                        class="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-[#FAF8F3] hover:bg-amber-50 border border-[#DFD7C8] hover:border-ochre text-stone-700 hover:text-amber-900 text-xs font-bold transition"
+                                        title="分享網址與 QR Code">
+                                    <span>📱</span>
+                                    <span>分享</span>
+                                </button>
+                                ${isAdminUnlocked ? `
+                                    <button type="button" data-action="edit" data-id="${escapeHtml(page.id)}"
+                                            class="inline-flex items-center justify-center px-2.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold transition"
+                                            title="線上編輯更新 HTML">
+                                        ✏️
+                                    </button>
+                                    <button type="button" data-action="delete" data-id="${escapeHtml(page.id)}"
+                                            class="inline-flex items-center justify-center px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold transition"
+                                            title="刪除教材">
+                                        🗑️
+                                    </button>
+                                ` : ""}
+                            </div>
+                        </div>
+                    </article>`;
+            }).join("");
+
+            container.querySelectorAll("button[data-action]").forEach(btn => {
+                const id = btn.dataset.id;
+                const action = btn.dataset.action;
+                const page = allPages.find(p => p.id === id);
+                if (!page) return;
+                btn.addEventListener("click", () => {
+                    if (action === "share") openShareModal(page);
+                    else if (action === "edit") openEditModal(page);
+                    else if (action === "delete") openDeleteModal(page);
+                });
+            });
+        }
+
+        function resetFilters() {
+            activeCategory = "ALL";
+            searchQuery = "";
+            document.getElementById("searchInput").value = "";
+            document.getElementById("clearSearchBtn").classList.add("hidden");
+            renderCategoryBar();
+            renderCards();
+        }
+
+        // =========================================================================
+        // 彈窗操作邏輯
+        // =========================================================================
+        function openModal(id) {
+            document.getElementById(id).classList.remove("hidden");
+        }
+        function closeModal(id) {
+            document.getElementById(id).classList.add("hidden");
+        }
+
+        function renderQuickCategoryPills(containerId, targetInputId) {
+            const wrap = document.getElementById(containerId);
+            const input = document.getElementById(targetInputId);
+            const cats = getOrderedCategories();
+            wrap.innerHTML = cats.map(c => {
+                const theme = getCategoryTheme(c);
+                return `<button type="button" data-pick-cat="${escapeHtml(c)}" class="px-2.5 py-1 rounded-full text-xs font-bold border ${theme.badge} hover:opacity-80 transition">${escapeHtml(c)}</button>`;
+            }).join("");
+            wrap.querySelectorAll("button[data-pick-cat]").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    input.value = btn.dataset.pickCat;
+                    input.focus();
+                });
+            });
+        }
+
+        // --- 1. 管理者解鎖 ---
+        function openAdminUnlockModal() {
+            const errEl = document.getElementById("adminUnlockError");
+            const pwdInput = document.getElementById("adminPasswordInput");
+            const emailWrap = document.getElementById("adminEmailFieldWrap");
+            const emailInput = document.getElementById("adminEmailInput");
+
+            errEl.classList.add("hidden");
+            pwdInput.value = "";
+            pwdInput.type = "password";
+
+            if (isFirebaseConfigured) {
+                emailWrap.classList.remove("hidden");
+                emailInput.required = true;
+                const savedEmail = localStorage.getItem("portal_1313_last_admin_email");
+                if (!emailInput.value) {
+                    emailInput.value = savedEmail || ADMIN_AUTH_EMAIL || "";
+                }
+                const quickBox = document.getElementById("adminEmailQuickPills");
+                if (quickBox && Array.isArray(ADMIN_AUTH_EMAILS) && ADMIN_AUTH_EMAILS.length > 0) {
+                    quickBox.innerHTML = ADMIN_AUTH_EMAILS.map(em => `
+                        <button type="button" data-pick-email="${escapeHtml(em)}"
+                                class="px-2.5 py-1 rounded-full text-[11px] font-mono border border-[#DDD5C5] bg-[#FAF8F3] hover:border-chalk hover:text-chalk transition">
+                            ${escapeHtml(em)}
+                        </button>`).join("");
+                    quickBox.querySelectorAll("button[data-pick-email]").forEach(btn => {
+                        btn.addEventListener("click", () => {
+                            emailInput.value = btn.dataset.pickEmail;
+                            pwdInput.focus();
+                        });
+                    });
+                }
+            } else {
+                emailWrap.classList.add("hidden");
+                emailInput.required = false;
+            }
+
+            openModal("adminUnlockModal");
+            setTimeout(() => pwdInput.focus(), 60);
+        }
+
+        async function handleAdminUnlockSubmit(e) {
+            e.preventDefault();
+            const pwdInput = document.getElementById("adminPasswordInput");
+            const emailInput = document.getElementById("adminEmailInput");
+            const errEl = document.getElementById("adminUnlockError");
+            const submitBtn = document.getElementById("adminUnlockSubmitBtn");
+
+            const password = pwdInput.value;
+            if (!password) return;
+
+            errEl.classList.add("hidden");
+            submitBtn.disabled = true;
+            submitBtn.textContent = "驗證中...";
+
+            try {
+                if (isFirebaseConfigured) {
+                    const email = (emailInput.value || ADMIN_AUTH_EMAIL || "").trim();
+                    if (!email) throw new Error("請輸入管理者帳號信箱。");
+                    await signInWithEmailAndPassword(auth, email, password);
+                    localStorage.setItem("portal_1313_last_admin_email", email);
+                    setAdminState(true);
+                } else {
+                    const digest = await computeSha256Hex(password);
+                    if (digest !== ADMIN_PASSWORD_HASH) {
+                        throw new Error("密碼不正確，請重新輸入。");
+                    }
+                    sessionStorage.setItem("portal_1313_admin_unlocked", "1");
+                    setAdminState(true);
+                }
+                closeModal("adminUnlockModal");
+                showToast("已進入管理者模式！");
+            } catch (err) {
+                let msg = err.message || "解鎖失敗，請再試一次。";
+                if (err.code === "auth/invalid-credential" || err.code === "auth/wrong-password" || err.code === "auth/user-not-found") {
+                    msg = "管理者帳號或密碼不正確，請再試一次。";
+                } else if (err.code === "auth/too-many-requests") {
+                    msg = "嘗試次數過多，請稍後再試。";
+                }
+                errEl.textContent = msg;
+                errEl.classList.remove("hidden");
+                pwdInput.select();
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = "確認解鎖";
+            }
+        }
+
+        async function handleAdminLock() {
+            if (isFirebaseConfigured && auth) {
+                await signOut(auth);
+            }
+            sessionStorage.removeItem("portal_1313_admin_unlocked");
+            setAdminState(false);
+            showToast("已登出管理者模式", "info");
+        }
+
+        // --- 2. 新增 HTML 教材 ---
+        function openCreateModal() {
+            pendingFileContent = "";
+            document.getElementById("createFileInput").value = "";
+            document.getElementById("createSelectedFileInfo").classList.add("hidden");
+            document.getElementById("createCodeTextarea").value = "";
+            document.getElementById("createCodeSizeHint").textContent = "0 KB";
+            document.getElementById("createTitleInput").value = "";
+            document.getElementById("createCustomIdInput").value = "";
+            document.getElementById("createCategoryInput").value = activeCategory !== "ALL" ? activeCategory : DEFAULT_CATEGORIES[0];
+            document.getElementById("createDescInput").value = "";
+            document.getElementById("createStatusMsg").classList.add("hidden");
+
+            renderQuickCategoryPills("createCategoryQuickPills", "createCategoryInput");
+            updateCreateIdPreview();
+            switchCreateTab("file");
+            openModal("createModal");
+        }
+
+        function switchCreateTab(mode) {
+            createMode = mode;
+            const fileBtn = document.getElementById("createTabFileBtn");
+            const codeBtn = document.getElementById("createTabCodeBtn");
+            const filePanel = document.getElementById("createTabFilePanel");
+            const codePanel = document.getElementById("createTabCodePanel");
+
+            if (mode === "file") {
+                fileBtn.className = "px-4 py-2 rounded-xl text-sm font-bold bg-chalk text-white transition";
+                codeBtn.className = "px-4 py-2 rounded-xl text-sm font-bold bg-stone-100 text-stone-600 hover:bg-stone-200 transition";
+                filePanel.classList.remove("hidden");
+                codePanel.classList.add("hidden");
+            } else {
+                codeBtn.className = "px-4 py-2 rounded-xl text-sm font-bold bg-chalk text-white transition";
+                fileBtn.className = "px-4 py-2 rounded-xl text-sm font-bold bg-stone-100 text-stone-600 hover:bg-stone-200 transition";
+                codePanel.classList.remove("hidden");
+                filePanel.classList.add("hidden");
+            }
+        }
+
+        function updateCreateIdPreview() {
+            const val = document.getElementById("createCustomIdInput").value.trim();
+            const preview = document.getElementById("createIdPreview");
+            const sampleId = val || "自動產生ID";
+            preview.textContent = `網址預覽：${getShareUrl(sampleId)}`;
+        }
+
+        function loadSelectedCreateFile(file) {
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                pendingFileContent = String(e.target.result || "");
+                const info = document.getElementById("createSelectedFileInfo");
+                info.textContent = `已選擇：${file.name}（${formatBytes(getUtf8ByteLength(pendingFileContent))}）`;
+                info.classList.remove("hidden");
+
+                const titleInput = document.getElementById("createTitleInput");
+                if (!titleInput.value.trim()) {
+                    titleInput.value = file.name.replace(/\.(html?|HTM[L]?)$/i, "");
+                }
+            };
+            reader.readAsText(file, "UTF-8");
+        }
+
+        function showModalStatus(elId, msg, isError = false) {
+            const el = document.getElementById(elId);
+            el.textContent = msg;
+            el.className = `text-sm font-bold rounded-xl px-4 py-2.5 ${isError ? "bg-rose-50 text-rose-700 border border-rose-200" : "bg-chalk-soft text-chalk border border-chalk/20"}`;
+            el.classList.remove("hidden");
+        }
+
+        async function handleSubmitCreate() {
+            const title = document.getElementById("createTitleInput").value.trim();
+            const category = document.getElementById("createCategoryInput").value.trim();
+            const description = document.getElementById("createDescInput").value.trim();
+            const customId = document.getElementById("createCustomIdInput").value.trim();
+            const html = createMode === "file"
+                ? pendingFileContent
+                : document.getElementById("createCodeTextarea").value.trim();
+
+            if (!html) {
+                showModalStatus("createStatusMsg", createMode === "file" ? "請先選擇一個 HTML 檔案！" : "請貼上 HTML 程式碼！", true);
+                return;
+            }
+            if (!title) {
+                showModalStatus("createStatusMsg", "請填寫教材名稱！", true);
+                return;
+            }
+            if (!category) {
+                showModalStatus("createStatusMsg", "請選擇或輸入分類標籤！", true);
+                return;
+            }
+            if (customId && !/^[a-zA-Z0-9-]{1,64}$/.test(customId)) {
+                showModalStatus("createStatusMsg", "自訂 ID 僅能包含英文字母、數字與連字號 (-)，且最多 64 字元。", true);
+                return;
+            }
+
+            const id = customId || generateShortId();
+            const btn = document.getElementById("submitCreateBtn");
+            btn.disabled = true;
+            btn.textContent = "發布中...";
+            showModalStatus("createStatusMsg", "正在寫入教材資料，請稍候...", false);
+
+            try {
+                await storageApi.createPage({ id, title, category, description, html });
+                closeModal("createModal");
+                showToast(`已成功發布「${title}」！`);
+                await refreshPages();
+            } catch (err) {
+                showModalStatus("createStatusMsg", `發布失敗：${err.message}`, true);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "發布教材";
+            }
+        }
+
+        // --- 3. 線上編輯／更新教材 ---
+        async function openEditModal(page) {
+            editingPageId = page.id;
+            document.getElementById("editStatusMsg").classList.add("hidden");
+            document.getElementById("editFormBody").classList.add("hidden");
+            document.getElementById("editLoadingState").classList.remove("hidden");
+            document.getElementById("submitEditBtn").disabled = true;
+            openModal("editModal");
+
+            try {
+                const full = await storageApi.getPageWithHtml(page.id);
+                if (!full) throw new Error("無法找到該教材的完整資料。");
+
+                document.getElementById("editIdDisplay").textContent = full.id;
+                document.getElementById("editTitleInput").value = full.title || "";
+                document.getElementById("editCategoryInput").value = full.category || DEFAULT_CATEGORIES[0];
+                document.getElementById("editDescInput").value = full.description || "";
+                document.getElementById("editCodeTextarea").value = full.html || "";
+                document.getElementById("editCodeSizeHint").textContent = formatBytes(getUtf8ByteLength(full.html || ""));
+                document.getElementById("editReplaceFileInput").value = "";
+
+                renderQuickCategoryPills("editCategoryQuickPills", "editCategoryInput");
+
+                document.getElementById("editLoadingState").classList.add("hidden");
+                document.getElementById("editFormBody").classList.remove("hidden");
+                document.getElementById("submitEditBtn").disabled = false;
+            } catch (err) {
+                closeModal("editModal");
+                showToast(`載入編輯資料失敗：${err.message}`, "error");
+            }
+        }
+
+        async function handleSubmitEdit() {
+            if (!editingPageId) return;
+            const title = document.getElementById("editTitleInput").value.trim();
+            const category = document.getElementById("editCategoryInput").value.trim();
+            const description = document.getElementById("editDescInput").value.trim();
+            const html = document.getElementById("editCodeTextarea").value;
+
+            if (!title) {
+                showModalStatus("editStatusMsg", "教材名稱不可為空白！", true);
+                return;
+            }
+            if (!category) {
+                showModalStatus("editStatusMsg", "分類標籤不可為空白！", true);
+                return;
+            }
+            if (!html.trim()) {
+                showModalStatus("editStatusMsg", "HTML 程式碼不可為空白！", true);
+                return;
+            }
+
+            const btn = document.getElementById("submitEditBtn");
+            btn.disabled = true;
+            btn.textContent = "儲存中...";
+            showModalStatus("editStatusMsg", "正在更新雲端內容，請稍候...", false);
+
+            try {
+                await storageApi.updatePage({ id: editingPageId, title, category, description, html });
+                closeModal("editModal");
+                showToast(`已更新「${title}」（網址與 QR Code 不變）`);
+                await refreshPages();
+            } catch (err) {
+                showModalStatus("editStatusMsg", `更新失敗：${err.message}`, true);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "儲存更新";
+            }
+        }
+
+        // --- 4. 分享與 QR Code ---
+        function openShareModal(page) {
+            const url = getShareUrl(page.id);
+            document.getElementById("shareModalCategory").textContent = page.category || "教材";
+            document.getElementById("shareModalTitle").textContent = page.title || page.id;
+            document.getElementById("shareUrlInput").value = url;
+            document.getElementById("openShareLinkBtn").href = url;
+
+            const qrBox = document.getElementById("qrcode-container");
+            qrBox.innerHTML = "";
+            new QRCode(qrBox, {
+                text: url,
+                width: 210,
+                height: 210,
+                colorDark: "#1F4E46",
+                colorLight: "#FFFFFF",
+                correctLevel: QRCode.CorrectLevel.M
+            });
+
+            openModal("shareModal");
+        }
+
+        function downloadQrImage() {
+            const qrBox = document.getElementById("qrcode-container");
+            const canvas = qrBox.querySelector("canvas");
+            const img = qrBox.querySelector("img");
+            const title = document.getElementById("shareModalTitle").textContent || "qrcode";
+            let dataUrl = "";
+            if (canvas) {
+                dataUrl = canvas.toDataURL("image/png");
+            } else if (img && img.src) {
+                dataUrl = img.src;
+            }
+            if (!dataUrl) return;
+            const a = document.createElement("a");
+            a.href = dataUrl;
+            a.download = `${title}_QRCode.png`;
+            a.click();
+            showToast("已下載 QR Code 圖片");
+        }
+
+        // --- 5. 刪除確認 ---
+        function openDeleteModal(page) {
+            deletingPage = page;
+            document.getElementById("deleteConfirmText").innerHTML =
+                `確定要永久刪除「<strong class="text-rose-700">${escapeHtml(page.title || page.id)}</strong>」（ID: <code class="font-mono text-xs">${escapeHtml(page.id)}</code>）嗎？此操作無法復原。`;
+            openModal("deleteConfirmModal");
+        }
+
+        async function handleConfirmDelete() {
+            if (!deletingPage) return;
+            const btn = document.getElementById("confirmDeleteBtn");
+            btn.disabled = true;
+            btn.textContent = "刪除中...";
+            try {
+                await storageApi.deletePage(deletingPage.id);
+                const title = deletingPage.title || deletingPage.id;
+                deletingPage = null;
+                closeModal("deleteConfirmModal");
+                showToast(`已刪除「${title}」`, "info");
+                await refreshPages();
+            } catch (err) {
+                showToast(`刪除失敗：${err.message}`, "error");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "確定刪除";
+            }
+        }
+
+        // =========================================================================
+        // 事件綁定
+        // =========================================================================
+        function bindEvents() {
+            // 搜尋、排序與重設
+            const searchInput = document.getElementById("searchInput");
+            const clearSearchBtn = document.getElementById("clearSearchBtn");
+            searchInput.addEventListener("input", () => {
+                searchQuery = searchInput.value;
+                clearSearchBtn.classList.toggle("hidden", !searchQuery);
+                renderCards();
+            });
+            clearSearchBtn.addEventListener("click", () => {
+                searchInput.value = "";
+                searchQuery = "";
+                clearSearchBtn.classList.add("hidden");
+                renderCards();
+                searchInput.focus();
+            });
+            document.getElementById("sortSelect").addEventListener("change", (e) => {
+                sortMode = e.target.value;
+                renderCards();
+            });
+            document.getElementById("resetFiltersBtn").addEventListener("click", resetFilters);
+
+            // 管理者解鎖 / 登出
+            document.getElementById("adminUnlockBtn").addEventListener("click", openAdminUnlockModal);
+            document.getElementById("adminUnlockForm").addEventListener("submit", handleAdminUnlockSubmit);
+            document.getElementById("adminLockBtn").addEventListener("click", handleAdminLock);
+            document.getElementById("togglePwdVisibilityBtn").addEventListener("click", () => {
+                const input = document.getElementById("adminPasswordInput");
+                input.type = input.type === "password" ? "text" : "password";
+            });
+
+            // 設定說明彈窗
+            document.getElementById("openSetupBtn").addEventListener("click", () => openModal("setupModal"));
+            document.getElementById("storageModeBadge").addEventListener("click", () => openModal("setupModal"));
+            document.getElementById("demoBannerSetupBtn").addEventListener("click", () => openModal("setupModal"));
+
+            // SHA-256 雜湊產生器
+            document.getElementById("hashGenBtn").addEventListener("click", async () => {
+                const pwd = document.getElementById("hashGenInput").value;
+                if (!pwd) return showToast("請先輸入欲計算雜湊的密碼", "error");
+                const hex = await computeSha256Hex(pwd);
+                document.getElementById("hashGenOutput").value = hex;
+                document.getElementById("hashGenOutputWrap").classList.remove("hidden");
+            });
+            document.getElementById("hashGenCopyBtn").addEventListener("click", async () => {
+                const val = document.getElementById("hashGenOutput").value;
+                await navigator.clipboard.writeText(val);
+                showToast("已複製 SHA-256 雜湊值");
+            });
+
+            // 新增教材彈窗
+            document.getElementById("openCreateModalBtn").addEventListener("click", openCreateModal);
+            document.getElementById("createTabFileBtn").addEventListener("click", () => switchCreateTab("file"));
+            document.getElementById("createTabCodeBtn").addEventListener("click", () => switchCreateTab("code"));
+            document.getElementById("createCustomIdInput").addEventListener("input", updateCreateIdPreview);
+            document.getElementById("createCodeTextarea").addEventListener("input", (e) => {
+                document.getElementById("createCodeSizeHint").textContent = formatBytes(getUtf8ByteLength(e.target.value));
+            });
+
+            const fileInput = document.getElementById("createFileInput");
+            const dropzone = document.getElementById("createDropzone");
+            fileInput.addEventListener("change", (e) => loadSelectedCreateFile(e.target.files[0]));
+            dropzone.addEventListener("dragover", (e) => {
+                e.preventDefault();
+                dropzone.classList.add("dropzone-active");
+            });
+            dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dropzone-active"));
+            dropzone.addEventListener("drop", (e) => {
+                e.preventDefault();
+                dropzone.classList.remove("dropzone-active");
+                const file = e.dataTransfer.files[0];
+                if (file) loadSelectedCreateFile(file);
+            });
+            document.getElementById("submitCreateBtn").addEventListener("click", handleSubmitCreate);
+
+            // 線上編輯彈窗
+            document.getElementById("editCodeTextarea").addEventListener("input", (e) => {
+                document.getElementById("editCodeSizeHint").textContent = formatBytes(getUtf8ByteLength(e.target.value));
+            });
+            document.getElementById("editReplaceFileInput").addEventListener("change", (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const content = String(ev.target.result || "");
+                    document.getElementById("editCodeTextarea").value = content;
+                    document.getElementById("editCodeSizeHint").textContent = formatBytes(getUtf8ByteLength(content));
+                    showToast(`已載入「${file.name}」，請點擊「儲存更新」完成覆蓋`);
+                };
+                reader.readAsText(file, "UTF-8");
+            });
+            document.getElementById("editPreviewBtn").addEventListener("click", () => {
+                const code = document.getElementById("editCodeTextarea").value;
+                const blob = new Blob([code], { type: "text/html;charset=utf-8" });
+                const blobUrl = URL.createObjectURL(blob);
+                window.open(blobUrl, "_blank", "noopener,noreferrer");
+                setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+            });
+            document.getElementById("editDownloadBtn").addEventListener("click", () => {
+                const code = document.getElementById("editCodeTextarea").value;
+                const title = document.getElementById("editTitleInput").value.trim() || editingPageId || "page";
+                const blob = new Blob([code], { type: "text/html;charset=utf-8" });
+                const a = document.createElement("a");
+                a.href = URL.createObjectURL(blob);
+                a.download = `${title}.html`;
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+                showToast("已下載 HTML 備份檔");
+            });
+            document.getElementById("submitEditBtn").addEventListener("click", handleSubmitEdit);
+
+            // 分享彈窗
+            document.getElementById("copyShareUrlBtn").addEventListener("click", async () => {
+                const url = document.getElementById("shareUrlInput").value;
+                try {
+                    await navigator.clipboard.writeText(url);
+                } catch {
+                    document.getElementById("shareUrlInput").select();
+                    document.execCommand("copy");
+                }
+                showToast("已複製專屬分享網址！");
+            });
+            document.getElementById("downloadQrBtn").addEventListener("click", downloadQrImage);
+
+            // 刪除確認
+            document.getElementById("confirmDeleteBtn").addEventListener("click", handleConfirmDelete);
+
+            // 通用關閉彈窗按鈕與 ESC 鍵
+            document.querySelectorAll("[data-close-modal]").forEach(btn => {
+                btn.addEventListener("click", () => closeModal(btn.dataset.closeModal));
+            });
+            document.querySelectorAll(".modal-backdrop").forEach(modal => {
+                modal.addEventListener("click", (e) => {
+                    if (e.target === modal) modal.classList.add("hidden");
+                });
+            });
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape") {
+                    ["adminUnlockModal", "createModal", "editModal", "shareModal", "deleteConfirmModal", "setupModal"]
+                        .forEach(closeModal);
+                }
+            });
+        }
+    </script>
+</body>
+</html>

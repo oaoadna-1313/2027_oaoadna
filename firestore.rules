@@ -1,0 +1,238 @@
+rules_version = '2';
+
+// =========================================================================
+// 1313入口網 — Cloud Firestore Security Rules
+// =========================================================================
+//
+// Assumed Data Model
+// =========================================================================
+//
+// Collection: pages/{pageId}
+// Document ID: ^[a-zA-Z0-9-]{1,64}$
+// Access:
+//   - Public read (get, list): allowed so students/visitors can browse the
+//     portal and open any ?id={pageId} webpage without signing in.
+//     (Contains zero PII — only public educational HTML metadata.)
+//   - Admin write (create, update, delete): restricted to authenticated
+//     teacher/admin accounts only.
+// Fields (all required; strictly enforced via hasAll + hasOnly):
+//   - id:          string    (required, immutable, must equal pageId)
+//   - title:       string    (required, 1..120 characters)
+//   - category:    string    (required, 1..40 characters)
+//   - description: string    (required, 0..500 characters)
+//   - sizeBytes:   int       (required, 0..15000000)
+//   - chunkCount:  int       (required, 1..20)
+//   - createdAt:   timestamp (required, immutable on update, == request.time on create)
+//   - updatedAt:   timestamp (required, == request.time on create & update)
+//
+// Subcollection: pages/{pageId}/chunks/{chunkId}
+// Document ID: ^([0-9]|1[0-9])$  ('0' through '19')
+// Access:
+//   - Public read (get, list): allowed so students/visitors can reconstruct
+//     and render the HTML webpage.
+//   - Admin write (create, update, delete): restricted to authenticated
+//     teacher/admin accounts only.
+// Fields (all required; strictly enforced via hasAll + hasOnly):
+//   - index:       int       (required, immutable on update, 0..19, string(index) == chunkId)
+//   - data:        string    (required, size <= 750000; note: string.size() in
+//                             Firestore Rules counts Unicode characters/code points.
+//                             The client splits HTML at 700,000 UTF-8 bytes per chunk,
+//                             so character count is always <= 700,000 <= 750,000, and
+//                             Firestore natively enforces the 1 MiB document limit.)
+//
+// Batch Compatibility:
+//   - createPage:  writes pages/{pageId} + chunks/0..N-1 in one writeBatch.
+//                  Chunk create checks existsAfter() on the parent page so
+//                  same-batch creation succeeds while preventing orphaned chunks.
+//   - updatePage:  updates pages/{pageId} + sets chunks/0..N-1 + deletes excess
+//                  chunks in one writeBatch.
+//   - deletePage:  deletes all chunks + deletes pages/{pageId} in one writeBatch.
+//                  Chunk delete does not require existsAfter() on parent.
+// =========================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =====================================================================
+    // Helper Functions
+    // =====================================================================
+
+    // Check if the request comes from an authenticated Firebase Auth user.
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user is an authorized teacher/admin.
+    //
+    // 【老師管理者權限說明】
+    // 1. 下方陣列僅允許 Firebase Console -> Authentication -> Users 中
+    //    「已手動建立完成」的老師管理者信箱進行寫入、更新與刪除操作。
+    // 2. 資安提醒：請勿將「尚未在 Authentication 建立」的信箱留在此名單中，
+    //    以免他人透過公開的 Firebase Auth 註冊介面搶先註冊該信箱。
+    // 3. 若未來需新增或移除共同管理老師，請同步更新 Firebase Authentication
+    //    帳號與下方信箱白名單。
+    // 4. 在 Firebase Console 手動新增的 Email/Password 帳號預設
+    //    email_verified 為 false，故此處不強制要求 email_verified == true；
+    //    若進階強化安全性，建議改用 Firebase Auth Custom Claims (admin: true)。
+    function isAdmin() {
+      return isAuthenticated() && (
+        ('admin' in request.auth.token && request.auth.token.admin == true) ||
+        (
+          'email' in request.auth.token &&
+          request.auth.token.email is string &&
+          request.auth.token.email in [
+            'oaoadna@lmjh.tp.edu.tw',
+            'oaoadna@gmail.com'
+          ]
+        )
+      );
+    }
+
+    // Verify the document contains only the allowed fields.
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    // Verify all required fields are present.
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    // Verify exact schema keys (both hasOnly and hasAll).
+    function hasExactFields(data, fields) {
+      return hasOnlyAllowedFields(data, fields) && hasRequiredFields(data, fields);
+    }
+
+    // Verify immutable fields were not changed during an update.
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate string type and character length bounds.
+    function isValidString(value, minLen, maxLen) {
+      return value is string && value.size() >= minLen && value.size() <= maxLen;
+    }
+
+    // Validate integer type and inclusive numeric bounds.
+    function isValidIntRange(value, minVal, maxVal) {
+      return value is int && value >= minVal && value <= maxVal;
+    }
+
+    // Validate pageId document ID format: 1..64 alphanumeric or hyphen characters.
+    function isValidPageId(pageId) {
+      return pageId is string && pageId.matches('^[a-zA-Z0-9-]{1,64}$');
+    }
+
+    // Validate chunkId document ID format: integer string '0'..'19'.
+    function isValidChunkId(chunkId) {
+      return chunkId is string && chunkId.matches('^([0-9]|1[0-9])$');
+    }
+
+    // Verify the parent page document exists after the current write/batch commits.
+    function parentPageExistsAfter(pageId) {
+      return existsAfter(/databases/$(database)/documents/pages/$(pageId));
+    }
+
+    // =====================================================================
+    // Domain Validators (MUST be called on BOTH create and update)
+    // =====================================================================
+
+    function isValidPage(data, pageId) {
+      return hasExactFields(data, [
+               'id',
+               'title',
+               'category',
+               'description',
+               'sizeBytes',
+               'chunkCount',
+               'createdAt',
+               'updatedAt'
+             ]) &&
+             data.id is string && data.id == pageId &&
+             isValidString(data.title, 1, 120) &&
+             isValidString(data.category, 1, 40) &&
+             isValidString(data.description, 0, 500) &&
+             isValidIntRange(data.sizeBytes, 0, 15000000) &&
+             isValidIntRange(data.chunkCount, 1, 20) &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp;
+    }
+
+    function isValidChunk(data, chunkId) {
+      return hasExactFields(data, ['index', 'data']) &&
+             isValidIntRange(data.index, 0, 19) &&
+             chunkId == string(data.index) &&
+             // Note: string.size() counts Unicode characters (code points).
+             // Client splits HTML at <= 700,000 UTF-8 bytes per chunk, so
+             // data.size() <= 750000 safely bounds payload size well below
+             // Firestore's 1 MiB document limit.
+             isValidString(data.data, 0, 750000);
+    }
+
+    // =====================================================================
+    // Collection Rules
+    // =====================================================================
+
+    match /pages/{pageId} {
+      // Public read so students and visitors can browse the portal and view ?id=... pages.
+      allow get, list: if true;
+
+      // Only authenticated teacher/admin can create a valid page document.
+      allow create: if isAdmin() &&
+                       isValidPageId(pageId) &&
+                       isValidPage(request.resource.data, pageId) &&
+                       request.resource.data.createdAt == request.time &&
+                       request.resource.data.updatedAt == request.time;
+
+      // Only authenticated teacher/admin can update a page; id and createdAt are immutable.
+      allow update: if isAdmin() &&
+                       isValidPageId(pageId) &&
+                       isValidPage(request.resource.data, pageId) &&
+                       areImmutableFieldsUnchanged(['id', 'createdAt']) &&
+                       request.resource.data.id == resource.data.id &&
+                       request.resource.data.createdAt == resource.data.createdAt &&
+                       request.resource.data.updatedAt == request.time;
+
+      // Only authenticated teacher/admin can delete a page.
+      allow delete: if isAdmin() &&
+                       isValidPageId(pageId);
+
+      // HTML content chunks subcollection (0..19)
+      match /chunks/{chunkId} {
+        // Public read so students and visitors can load all chunks of a page.
+        allow get, list: if true;
+
+        // Admin-only create; uses existsAfter() so same-batch page + chunks creation succeeds
+        // while preventing orphaned chunks under a nonexistent page.
+        allow create: if isAdmin() &&
+                         isValidPageId(pageId) &&
+                         isValidChunkId(chunkId) &&
+                         parentPageExistsAfter(pageId) &&
+                         isValidChunk(request.resource.data, chunkId);
+
+        // Admin-only update (triggered by batch.set on existing chunk indices during updatePage);
+        // index is immutable and full schema validation is enforced.
+        allow update: if isAdmin() &&
+                         isValidPageId(pageId) &&
+                         isValidChunkId(chunkId) &&
+                         parentPageExistsAfter(pageId) &&
+                         isValidChunk(request.resource.data, chunkId) &&
+                         areImmutableFieldsUnchanged(['index']) &&
+                         request.resource.data.index == resource.data.index;
+
+        // Admin-only delete (works cleanly for both updatePage excess-chunk cleanup
+        // and deletePage same-batch deletion of chunks + parent page).
+        allow delete: if isAdmin() &&
+                         isValidPageId(pageId) &&
+                         isValidChunkId(chunkId);
+      }
+    }
+
+    // =====================================================================
+    // Default Deny — explicitly block all other collections and paths
+    // =====================================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
