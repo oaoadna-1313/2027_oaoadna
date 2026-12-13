@@ -1310,26 +1310,32 @@
                             </div>
 
                             <!-- 操作按鈕列 -->
-                            <div class="mt-3.5 flex items-center gap-2">
+                            <div class="mt-3.5 flex items-center flex-wrap gap-1.5">
                                 <a href="${shareHref}" target="_blank" rel="noopener noreferrer"
-                                   class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-chalk hover:bg-chalk-dark text-white text-xs font-bold transition">
+                                   class="flex-1 min-w-[88px] inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl bg-chalk hover:bg-chalk-dark text-white text-xs font-bold whitespace-nowrap transition">
                                     <span>🚀</span>
                                     <span>開啟教材</span>
                                 </a>
+                                <button type="button" data-action="copy" data-id="${escapeHtml(page.id)}"
+                                        class="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl bg-chalk-soft hover:bg-emerald-100 border border-chalk/25 text-chalk text-xs font-bold whitespace-nowrap transition"
+                                        title="複製教材網頁連結">
+                                    <span>🔗</span>
+                                    <span>複製</span>
+                                </button>
                                 <button type="button" data-action="share" data-id="${escapeHtml(page.id)}"
-                                        class="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-[#FAF8F3] hover:bg-amber-50 border border-[#DFD7C8] hover:border-ochre text-stone-700 hover:text-amber-900 text-xs font-bold transition"
+                                        class="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl bg-[#FAF8F3] hover:bg-amber-50 border border-[#DFD7C8] hover:border-ochre text-stone-700 hover:text-amber-900 text-xs font-bold whitespace-nowrap transition"
                                         title="分享網址與 QR Code">
                                     <span>📱</span>
                                     <span>分享</span>
                                 </button>
                                 ${isAdminUnlocked ? `
                                     <button type="button" data-action="edit" data-id="${escapeHtml(page.id)}"
-                                            class="inline-flex items-center justify-center px-2.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold transition"
+                                            class="inline-flex items-center justify-center px-2 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold transition"
                                             title="線上編輯更新 HTML">
                                         ✏️
                                     </button>
                                     <button type="button" data-action="delete" data-id="${escapeHtml(page.id)}"
-                                            class="inline-flex items-center justify-center px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold transition"
+                                            class="inline-flex items-center justify-center px-2 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold transition"
                                             title="刪除教材">
                                         🗑️
                                     </button>
@@ -1345,11 +1351,34 @@
                 const page = allPages.find(p => p.id === id);
                 if (!page) return;
                 btn.addEventListener("click", () => {
-                    if (action === "share") openShareModal(page);
+                    if (action === "copy") copyPageLink(page, btn);
+                    else if (action === "share") openShareModal(page);
                     else if (action === "edit") openEditModal(page);
                     else if (action === "delete") openDeleteModal(page);
                 });
             });
+        }
+
+        async function copyPageLink(page, btn) {
+            const url = getShareUrl(page.id);
+            try {
+                await navigator.clipboard.writeText(url);
+            } catch {
+                const temp = document.createElement("textarea");
+                temp.value = url;
+                temp.style.position = "fixed";
+                temp.style.opacity = "0";
+                document.body.appendChild(temp);
+                temp.select();
+                document.execCommand("copy");
+                temp.remove();
+            }
+            if (btn) {
+                const origHtml = btn.innerHTML;
+                btn.innerHTML = "<span>✅</span><span>已複製</span>";
+                setTimeout(() => { btn.innerHTML = origHtml; }, 1500);
+            }
+            showToast(`已複製「${page.title || page.id}」的連結！`);
         }
 
         function resetFilters() {
